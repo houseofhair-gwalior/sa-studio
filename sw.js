@@ -1,4 +1,4 @@
-const CACHE = 'sa-studio-v1';
+const CACHE = 'sa-studio-v2';
 const ASSETS = ['./', './index.html'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
@@ -12,11 +12,15 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== location.origin) return;
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    if (hit) return hit;
-    return fetch(req).then(function (res) {
-      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
       return res;
-    }).catch(function () { return caches.match('./index.html'); });
+    }).catch(function () { return caches.match('./index.html'); }));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    return hit || fetch(req);
   }));
 });
