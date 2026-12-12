@@ -426,7 +426,7 @@ function load() {
 }
 function save() {
   try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); return true; }
-  catch (e) { toast('Phone memory full - purana data delete karo'); return false; }
+  catch (e) { toast('Phone memory full - clear some old data'); return false; }
 }
 
 /* ---------------- money maths ---------------- */
@@ -563,10 +563,10 @@ function startHTML() {
   return '<div class="start">' +
     '<div class="logo">SA</div>' +
     '<h1>SA Patch &amp; Salon Studio</h1>' +
-    '<p>Dukan ka apna app - customer, bill, staff aur payment due. Sab kuch isi phone me save hota hai.</p>' +
+    '<p>Your shop, in one app - customers, bills, staff and payment due. Everything saves on this phone.</p>' +
     '<button class="btn btn-gold btn-full" data-act="start-demo">Demo data se dekho</button>' +
     '<div class="spacer"></div><div class="spacer"></div>' +
-    '<button class="btn btn-full" data-act="start-empty">Khaali shuru karo</button>' +
+    '<button class="btn btn-full" data-act="start-empty">Start empty</button>' +
     '<p class="tiny muted" style="margin-top:22px">Baad me Settings se data clear kar sakte ho.</p>' +
     '</div>';
 }
@@ -614,7 +614,7 @@ function homeHTML() {
     '<div class="tiny muted" style="margin-top:6px">' + due.length + ' customer' + (due.length === 1 ? '' : 's') + '</div></button>' +
     '<button class="card accent' + (low.length ? ' tint' : '') + '" style="text-align:left" data-act="go" data-route="stock">' +
     '<div class="label">Low stock</div><div class="big-num sm">' + low.length + ' item' + (low.length === 1 ? '' : 's') + '</div>' +
-    '<div class="tiny muted" style="margin-top:6px">' + (low.length ? low.map(function (p) { return p.name; }).slice(0, 3).join(', ') : 'Sab stock me hai') + '</div></button>' +
+    '<div class="tiny muted" style="margin-top:6px">' + (low.length ? low.map(function (p) { return p.name; }).slice(0, 3).join(', ') : 'All in stock') + '</div></button>' +
     '</div></div>';
 
   h += '<div class="sect"><span class="label">Today\'s visits</span>' +
@@ -638,7 +638,7 @@ function homeHTML() {
   if (!rem.length) h += '<div class="empty">No patch changes due.</div>';
   rem.forEach(function (x) {
     var left = x.left;
-    var when = left < 0 ? (Math.abs(left) + ' din late') : (left === 0 ? 'aaj' : (left + ' din left'));
+    var when = left < 0 ? (Math.abs(left) + (Math.abs(left) === 1 ? ' day late' : ' days late')) : (left === 0 ? 'today' : (left + (left === 1 ? ' day left' : ' days left')));
     h += '<button class="row" data-act="opencust" data-id="' + x.c.id + '">' +
       '<span class="av">' + initials(x.c.name) + '</span>' +
       '<span class="row-main"><span class="row-name">' + esc(x.c.name) + '</span>' +
@@ -699,7 +699,7 @@ function customersHTML() {
 /* ---------------- customer detail ---------------- */
 function customerHTML(id) {
   var c = cust(id);
-  if (!c) return '<div class="wrap"><div class="empty">Customer nahi mila.</div></div>';
+  if (!c) return '<div class="wrap"><div class="empty">Customer not found.</div></div>';
   var bills = customerBills(c.id);
   var paid = customerPaid(c.id);
   var due = customerDue(c.id);
@@ -845,7 +845,7 @@ function billHTML() {
   [0, 50, 100, 180].forEach(function (v) {
     h += '<button class="chip' + (d.discount === v ? ' on' : '') + '" data-act="disc" data-v="' + v + '">' + (v ? money(v) : 'None') + '</button>';
   });
-  h += '<input data-inp="disc" inputmode="numeric" placeholder="Other" value="' + (d.discount && [0, 50, 100, 180].indexOf(d.discount) < 0 ? d.discount : '') + '" style="width:92px;padding:11px 14px;border-radius:15px;background:#1b1b23;border:1px solid #24242d;color:#f4f4f6;outline:none">';
+  h += '<input data-inp="disc" inputmode="numeric" placeholder="Other" value="' + (d.discount && [0, 50, 100, 180].indexOf(d.discount) < 0 ? d.discount : '') + '" style="width:92px;padding:11px 14px;border-radius:15px;background:var(--card);border:1px solid var(--line);color:var(--text);outline:none">';
   h += '</div>';
 
   if (d.items.length) {
@@ -910,7 +910,7 @@ function saveBill() {
 
 function savedHTML(id) {
   var b = DB.bills.filter(function (x) { return x.id === id; })[0];
-  if (!b) return '<div class="wrap"><div class="empty">Bill nahi mila.</div></div>';
+  if (!b) return '<div class="wrap"><div class="empty">Bill not found.</div></div>';
   var c = cust(b.customerId);
   var prev = customerBills(b.customerId).filter(function (x) { return x.id !== b.id; }).slice(0, 3);
   var h = '<div class="bar"><button class="back" data-act="home">' + IC.back + '</button>' +
@@ -986,7 +986,7 @@ function staffHTML() {
     '<button class="btn btn-sm btn-ghost-gold" style="margin-top:14px" data-act="count-cash">Enter cash count</button>' +
     '</div></div>';
 
-  h += '<div class="sect"><span class="label">Present today</span><span class="tiny muted">' + tb.length + ' visits aaj</span></div>';
+  h += '<div class="sect"><span class="label">Present today</span><span class="tiny muted">' + tb.length + ' visits today</span></div>';
   h += '<div class="wrap"><div class="list">';
   DB.staff.forEach(function (s) {
     var st = attToday(s.id);
@@ -1082,7 +1082,7 @@ function reportHTML() {
   h += '<div class="grid2">' +
     '<div class="card accent"><div class="label">Expenses</div>' +
     '<div class="big-num sm">' + money(exp) + '</div>' +
-    '<div class="tiny muted" style="margin-top:6px">Rent, stock, bijli</div></div>' +
+    '<div class="tiny muted" style="margin-top:6px">Rent, stock, electricity</div></div>' +
     '<div class="card accent tint"><div class="label">Net earnings</div>' +
     '<div class="big-num sm" style="color:var(--green)">' + money(net) + '</div>' +
     '<div class="tiny muted" style="margin-top:6px">Earnings minus expenses</div></div>' +
@@ -1100,7 +1100,7 @@ function reportHTML() {
   });
   var top = Object.keys(svc).map(function (k) { return { name: k, v: svc[k] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
   h += '<div class="sect"><span class="label">Top services</span></div><div class="wrap"><div class="list">';
-  if (!top.length) h += '<div class="empty">Is period me koi service nahi biki.</div>';
+  if (!top.length) h += '<div class="empty">No services sold in this period.</div>';
   top.forEach(function (x, idx) {
     h += '<div class="row"><span class="av" style="width:34px;height:34px;border-radius:10px;font-size:13px">' + (idx + 1) + '</span>' +
       '<span class="row-main"><span class="row-name" style="font-size:15px">' + esc(x.name) + '</span></span>' +
@@ -1225,13 +1225,13 @@ function settingsHTML() {
 
   h += '<div class="sect"><span class="label">Data</span></div><div class="wrap"><div class="list">' +
     '<button class="row" data-act="install"><span class="row-main"><span class="row-name" style="font-size:15px">Install app</span>' +
-    '<span class="row-sub">Home screen pe add karo</span></span><span class="chev">&rsaquo;</span></button>' +
+    '<span class="row-sub">Add to home screen</span></span><span class="chev">&rsaquo;</span></button>' +
     '<button class="row" data-act="backup"><span class="row-main"><span class="row-name" style="font-size:15px">Backup copy</span>' +
-    '<span class="row-sub">Pura data text me copy karo</span></span><span class="chev">&rsaquo;</span></button>' +
-    '<button class="row" data-act="reset"><span class="row-main"><span class="row-name" style="font-size:15px;color:var(--red)">Sab data clear karo</span>' +
+    '<span class="row-sub">Copy all data as text</span></span><span class="chev">&rsaquo;</span></button>' +
+    '<button class="row" data-act="reset"><span class="row-main"><span class="row-name" style="font-size:15px;color:var(--red)">Clear all data</span>' +
     '<span class="row-sub">' + DB.customers.length + ' customers &middot; ' + DB.bills.length + ' bills</span></span><span class="chev">&rsaquo;</span></button>' +
     '</div></div>';
-  h += '<div class="wrap" style="margin-top:16px"><div class="card"><div class="tiny muted">Prototype build. Data sirf isi phone me save hota hai (browser storage). App uninstall ya browser data clear karne pe chala jayega - isliye Backup copy rakho.</div></div></div>';
+  h += '<div class="wrap" style="margin-top:16px"><div class="card"><div class="tiny muted">Prototype build. Data stays on this phone only (browser storage). Uninstalling the app or clearing browser data wipes it - keep a backup copy.</div></div></div>';
   h += '<div style="height:20px"></div>';
   return h;
 }
@@ -1239,7 +1239,7 @@ function settingsHTML() {
 /* ---------------- sheets ---------------- */
 function sheetNewCustomer(prefillPhone) {
   openSheet('<div class="sheet-title">New customer</div>' +
-    '<div class="field"><label>Name</label><input id="nc-name" placeholder="Customer ka naam" autocomplete="off"></div>' +
+    '<div class="field"><label>Name</label><input id="nc-name" placeholder="Customer name" autocomplete="off"></div>' +
     '<div class="field"><label>Mobile</label><input id="nc-phone" inputmode="numeric" placeholder="10 digit number" value="' + esc(prefillPhone || '') + '"></div>' +
     '<div class="field"><label>Type</label><select id="nc-type"><option value="patch">Patch</option><option value="salon">Salon</option></select></div>' +
     '<div class="field"><label>Patch size (optional)</label><input id="nc-size" placeholder="e.g. French lace 8x10"></div>' +
@@ -1270,7 +1270,7 @@ function sheetPickCustomer() {
     '<div class="field" style="margin-bottom:10px"><input id="pick-q" data-inp="pick" placeholder="Search name or mobile" value="' + esc(UI.pickQ) + '"></div>' +
     '<button class="btn btn-ghost-gold btn-full btn-sm" data-act="newcustomer" style="margin-bottom:12px">+ Naya customer</button>' +
     '<div class="list">';
-  if (!list.length) html += '<div class="empty">Koi customer nahi mila.</div>';
+  if (!list.length) html += '<div class="empty">No customer found.</div>';
   list.forEach(function (c) {
     html += '<button class="row" data-act="choose-cust" data-id="' + c.id + '"><span class="av">' + initials(c.name) + '</span>' +
       '<span class="row-main"><span class="row-name" style="font-size:15px">' + esc(c.name) + '</span>' +
@@ -1284,15 +1284,15 @@ function sheetCash() {
   var t = todayISO();
   var cur = (DB.cash[t] || {}).counted;
   openSheet('<div class="sheet-title">Cash count - ' + fmtD3(t) + '</div>' +
-    '<div class="field"><label>Galla me kitna cash hai</label><input id="cash-in" inputmode="numeric" value="' + (cur == null ? '' : cur) + '" placeholder="0"></div>' +
-    '<div class="tiny muted" style="margin-bottom:14px">App me aaj ka cash: ' + money(cashOf(billsOn(t))) + '</div>' +
+    '<div class="field"><label>Cash in the drawer</label><input id="cash-in" inputmode="numeric" value="' + (cur == null ? '' : cur) + '" placeholder="0"></div>' +
+    '<div class="tiny muted" style="margin-bottom:14px">App cash today: ' + money(cashOf(billsOn(t))) + '</div>' +
     '<button class="btn btn-gold btn-full" data-act="save-cash">Save count</button>' +
     '<div class="spacer"></div><button class="btn btn-full" data-act="close-sheet">Cancel</button>');
 }
 function sheetExpense() {
   openSheet('<div class="sheet-title">Add expense</div>' +
     '<div class="field"><label>Amount</label><input id="ex-amt" inputmode="numeric" placeholder="0"></div>' +
-    '<div class="field"><label>Kis cheez pe</label><input id="ex-note" placeholder="e.g. dukan ka kiraya, bijli"></div>' +
+    '<div class="field"><label>Kis cheez pe</label><input id="ex-note" placeholder="e.g. shop rent, electricity"></div>' +
     '<button class="btn btn-gold btn-full" data-act="save-expense">Save expense</button>' +
     '<div class="spacer"></div><button class="btn btn-full" data-act="close-sheet">Cancel</button>');
 }
